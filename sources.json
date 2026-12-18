@@ -1,0 +1,123 @@
+{
+  "sources": [
+    {
+      "name": "GERC",
+      "category": "Regulator",
+      "url": "https://www.gercin.org/",
+      "priority": "critical",
+      "enabled": true
+    },
+    {
+      "name": "GERC Renewable Energy Regulations",
+      "category": "Regulations",
+      "url": "https://www.gercin.org/regulations/re_regulations",
+      "priority": "critical",
+      "enabled": true
+    },
+    {
+      "name": "GERC Renewable Energy Orders",
+      "category": "Orders",
+      "url": "https://www.gercin.org/orders/orders_renewable_energy",
+      "priority": "critical",
+      "enabled": true
+    },
+    {
+      "name": "GUVNL",
+      "category": "Utility",
+      "url": "https://www.guvnl.com/",
+      "priority": "critical",
+      "enabled": true
+    },
+    {
+      "name": "GUVNL Notices",
+      "category": "Circulars",
+      "url": "https://www.guvnl.com/guvnl_notices.html",
+      "priority": "critical",
+      "enabled": true
+    },
+    {
+      "name": "GUVNL Renewable Energy Tenders",
+      "category": "Tenders",
+      "url": "https://www.guvnl.com/guvnl_re_tenders.html",
+      "priority": "high",
+      "enabled": true
+    },
+    {
+      "name": "GEDA",
+      "category": "Renewable Energy",
+      "url": "https://geda.gujarat.gov.in/",
+      "priority": "high",
+      "enabled": true
+    },
+    {
+      "name": "MNRE",
+      "category": "Central Renewable Energy",
+      "url": "https://mnre.gov.in/",
+      "priority": "critical",
+      "enabled": true
+    },
+    {
+      "name": "CEA",
+      "category": "Technical Regulations",
+      "url": "https://cea.nic.in/",
+      "priority": "high",
+      "enabled": true
+    },
+    {
+      "name": "GETCO Circulars & Open Access",
+      "category": "Grid",
+      "url": "https://www.getcogujarat.com/",
+      "priority": "critical",
+      "enabled": true
+    },
+    {
+      "name": "Gujarat SLDC",
+      "category": "Scheduling & DSM",
+      "url": "https://www.sldcguj.com/",
+      "priority": "critical",
+      "enabled": true
+    },
+    {
+      "name": "UGVCL Notices",
+      "category": "DISCOM",
+      "url": "https://www.ugvcl.com/",
+      "priority": "high",
+      "enabled": true
+    },
+    {
+      "name": "DGVCL Notices",
+      "category": "DISCOM",
+      "url": "https://www.dgvcl.com/",
+      "priority": "high",
+      "enabled": true
+    },
+    {
+      "name": "MGVCL Notices",
+      "category": "DISCOM",
+      "url": "https://www.mgvcl.com/",
+      "priority": "high",
+      "enabled": true
+    },
+    {
+      "name": "PGVCL Notices",
+      "category": "DISCOM",
+      "url": "https://www.pgvcl.com/",
+      "priority": "high",
+      "enabled": true
+    },
+    {
+      "name": "Gujarat Energy & Petrochemicals Dept",
+      "category": "Government GR",
+      "url": "https://guj-epd.gujarat.gov.in/",
+      "priority": "high",
+      "enabled": true
+    },
+    {
+      "name": "Ministry of Power",
+      "category": "Central Policy",
+      "url": "https://powermin.gov.in/",
+      "priority": "high",
+      "enabled": true
+    }
+  ]
+}
