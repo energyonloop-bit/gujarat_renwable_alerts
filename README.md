@@ -1,0 +1,1 @@
+# gujarat_renwable_alerts
