@@ -5,10 +5,12 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
+import time
 from dataclasses import dataclass, field
 from typing import Any
 from urllib.parse import urljoin, urlparse, urlunparse
 
+import certifi
 import requests
 import urllib3
 from bs4 import BeautifulSoup
@@ -117,12 +119,18 @@ class CrawlResult:
     checked_links: int = 0
 
 
-def build_session(retries: int = 3, backoff_factor: float = 0.5) -> requests.Session:
-    """Create a requests Session with retry logic and browser-like headers."""
+def build_session(retries: int = 2, backoff_factor: float = 0.3) -> requests.Session:
+    """Create a requests Session using certifi CA bundle without retrying SSL/connect errors."""
     session = requests.Session()
+    session.verify = certifi.where()
     session.headers.update(DEFAULT_HEADERS)
+    # connect=0 ensures deterministic SSL certificate errors fail immediately instead of
+    # wasting several seconds retrying 3 times; only transient HTTP 429/5xx are retried.
     retry_strategy = Retry(
         total=retries,
+        connect=0,
+        read=1,
+        status=retries,
         backoff_factor=backoff_factor,
         status_forcelist=[429, 500, 502, 503, 504],
         allowed_methods=["HEAD", "GET"],
@@ -130,6 +138,7 @@ def build_session(retries: int = 3, backoff_factor: float = 0.5) -> requests.Ses
     adapter = HTTPAdapter(max_retries=retry_strategy)
     session.mount("https://", adapter)
     session.mount("http://", adapter)
+    session._ssl_fallback_hosts = set()  # type: ignore[attr-defined]
     return session
 
 
@@ -137,16 +146,36 @@ def safe_request(
     session: requests.Session,
     method: str,
     url: str,
-    timeout: int = 25,
+    timeout: int | tuple[int, int] = (5, 10),
+    trusted_host: str | None = None,
     **kwargs: Any,
 ) -> requests.Response:
-    """Perform an HTTP request, falling back to verify=False on gov SSL chain errors."""
+    """Perform an HTTP request with a controlled per-host SSL fallback for gov domains."""
+    host = urlparse(url).netloc.lower()
+    fallback_hosts: set[str] = getattr(session, "_ssl_fallback_hosts", set())
+
+    if host in fallback_hosts:
+        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+        response = session.request(method, url, timeout=timeout, verify=False, **kwargs)
+        response.raise_for_status()
+        return response
+
     try:
         response = session.request(method, url, timeout=timeout, **kwargs)
         response.raise_for_status()
         return response
     except requests.exceptions.SSLError as ssl_err:
-        logger.warning("SSL verification failed for %s (%s); retrying without verify.", url, ssl_err)
+        is_trusted = trusted_host is None or host == trusted_host.lower() or host.endswith(
+            f".{trusted_host.lower()}"
+        )
+        if not is_trusted:
+            raise
+        logger.warning(
+            "SSL verification failed for trusted host %s (%s); caching verify=False fallback for this run.",
+            host,
+            ssl_err,
+        )
+        fallback_hosts.add(host)
         urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
         response = session.request(method, url, timeout=timeout, verify=False, **kwargs)
         response.raise_for_status()
@@ -293,8 +322,9 @@ def crawl_source(
     existing_docs: dict[str, dict[str, Any]],
     session: requests.Session | None = None,
     max_pages: int = 2,
-    max_links_per_source: int = 40,
-    timeout: int = 25,
+    max_links_per_source: int = 20,
+    timeout: int | tuple[int, int] = (5, 10),
+    max_seconds_per_source: float = 35.0,
 ) -> CrawlResult:
     """Crawl a single government source for new or amended regulatory documents."""
     result = CrawlResult()
@@ -306,6 +336,8 @@ def crawl_source(
     source_category = source.get("category", "General")
     priority = source.get("priority", "high")
     start_url = source["url"]
+    trusted_host = urlparse(start_url).netloc.lower()
+    deadline = time.monotonic() + max_seconds_per_source
 
     known_hashes: dict[str, str] = {
         rec["content_hash"]: doc_id
@@ -320,13 +352,18 @@ def crawl_source(
 
     try:
         while pages_to_visit and len(visited_pages) < max_pages:
+            if time.monotonic() > deadline:
+                logger.warning("Time budget exceeded while listing %s; moving on.", source_name)
+                break
             page_url = pages_to_visit.pop(0)
             if page_url in visited_pages:
                 continue
             visited_pages.add(page_url)
 
             try:
-                resp = safe_request(session, "GET", page_url, timeout=timeout)
+                resp = safe_request(
+                    session, "GET", page_url, timeout=timeout, trusted_host=trusted_host
+                )
             except Exception as exc:
                 logger.error("Failed to fetch source %s (%s): %s", source_name, page_url, exc)
                 result.errors.append(
@@ -357,6 +394,14 @@ def crawl_source(
                     pages_to_visit.append(next_url)
 
         for item in candidate_links[:max_links_per_source]:
+            if time.monotonic() > deadline:
+                logger.warning(
+                    "Time budget (%.0fs) reached for %s after checking %d links; continuing to next source.",
+                    max_seconds_per_source,
+                    source_name,
+                    result.checked_links,
+                )
+                break
             doc_url = item["url"]
             if not doc_url:
                 continue
@@ -371,7 +416,9 @@ def crawl_source(
                 if existing_rec:
                     # Fast HEAD check before downloading existing documents
                     try:
-                        head_resp = safe_request(session, "HEAD", doc_url, timeout=timeout)
+                        head_resp = safe_request(
+                            session, "HEAD", doc_url, timeout=timeout, trusted_host=trusted_host
+                        )
                         if _headers_unchanged(head_resp, existing_rec):
                             continue
                     except Exception:
@@ -379,7 +426,9 @@ def crawl_source(
                         pass
 
                 try:
-                    doc_resp = safe_request(session, "GET", doc_url, timeout=timeout)
+                    doc_resp = safe_request(
+                        session, "GET", doc_url, timeout=timeout, trusted_host=trusted_host
+                    )
                 except Exception as exc:
                     logger.warning("Failed to download candidate %s: %s", doc_url, exc)
                     result.errors.append(
