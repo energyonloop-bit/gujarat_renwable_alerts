@@ -108,7 +108,7 @@ if "pypdf" not in sys.modules:
     sys.modules["pypdf"] = pypdf_mod
 
 from monitor.ai_analyzer import analyze_document
-from monitor.crawler import crawl_source
+from monitor.crawler import build_session, crawl_source, safe_request
 from monitor.document_reader import extract_text_from_pdf
 from monitor.email_sender import format_alert_bodies
 from monitor.main import run_monitor
@@ -374,6 +374,30 @@ class TestRegulatoryMonitor(unittest.TestCase):
             run_monitor(self.sources_path, self.db_path, now_utc=run_time)
             self.assertEqual(mock_digest.call_count, 1)
             self.assertEqual(mock_health.call_count, 1)
+
+    def test_10_ssl_fallback_caches_trusted_host(self):
+        """SSL error on a trusted gov host caches verify=False for subsequent requests."""
+        import requests as real_requests
+
+        session = build_session()
+        ok_resp = _mock_response(text="ok")
+
+        def fake_session_request(method, url, **kwargs):
+            if kwargs.get("verify", True) is not False:
+                raise real_requests.exceptions.SSLError("unable to get local issuer certificate")
+            return ok_resp
+
+        with patch.object(session, "request", side_effect=fake_session_request) as mock_req:
+            r1 = safe_request(
+                session, "GET", "https://www.gercin.org/orders", trusted_host="www.gercin.org"
+            )
+            r2 = safe_request(
+                session, "GET", "https://www.gercin.org/files/a.pdf", trusted_host="www.gercin.org"
+            )
+            self.assertIs(r1, ok_resp)
+            self.assertIs(r2, ok_resp)
+            # First call: 1 failed verify=True + 1 fallback verify=False; second call: straight to verify=False
+            self.assertEqual(mock_req.call_count, 3)
 
 
 if __name__ == "__main__":
