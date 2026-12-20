@@ -113,54 +113,29 @@
       "last_updated_utc": "2026-12-19T15:52:39.441081+00:00"
     }
   },
-  "pending_digest": [
-    {
-      "source_name": "CEA",
-      "title": "जल विद्युत परियोजनाओं में ढलान स्थिरता के लिए दिशानिर्देश",
-      "category": "General",
-      "what_changed": "New document 'जल विद्युत परियोजनाओं में ढलान स्थिरता के लिए दिशानिर्देश' detected from CEA. AI summary unavailable (Gemini API error: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavailable.', 'status': 'PERMISSION_DENIED'}}).",
-      "url": "https://cea.nic.in/api/pdf/view/Guidelines/Guidelines.pdf",
-      "detected_at_ist": "2026-12-19T21:22:39.441081+05:30"
-    },
-    {
-      "source_name": "CEA",
-      "title": "जलविद्युत परियोजनाओं में किसी भी भूवैज्ञानिक आश्चर्य की स्थिति में मुद्दों का अध्ययन करने के लिए स्थायी तकनीकी समिति का गठन",
-      "category": "General",
-      "what_changed": "New document 'जलविद्युत परियोजनाओं में किसी भी भूवैज्ञानिक आश्चर्य की स्थिति में मुद्दों का अध्ययन करने के लिए स्थायी तकनीकी समिति का गठन' detected from CEA. AI summary unavailable (Gemini API error: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavailable.', 'status': 'PERMISSION_DENIED'}}).",
-      "url": "https://cea.nic.in/api/pdf/view/Standing_Technical_Committ/Standing_Technical_Committ.pdf",
-      "detected_at_ist": "2026-12-19T21:22:39.441081+05:30"
-    },
-    {
-      "source_name": "CEA",
-      "title": "पाठ प्रतिलेख (81.49 KB)",
-      "category": "General",
-      "what_changed": "New document 'पाठ प्रतिलेख (81.49 KB)' detected from CEA. AI summary unavailable (Gemini API error: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavailable.', 'status': 'PERMISSION_DENIED'}}).",
-      "url": "https://cea.nic.in/videos/Central_Electricity_Authority_theme_song_hindi.docx.pdf",
-      "detected_at_ist": "2026-12-19T21:22:39.441081+05:30"
-    }
-  ],
+  "pending_digest": [],
   "failed_notifications": [],
   "health": {
-    "last_run_utc": "2026-12-20T07:03:48.990310+00:00",
-    "last_digest_date_ist": "2026-12-19",
-    "last_health_check_date_ist": "2026-12-19",
+    "last_run_utc": "2026-12-20T13:14:00.727942+00:00",
+    "last_digest_date_ist": "2026-12-20",
+    "last_health_check_date_ist": "2026-12-20",
     "source_failures": {
       "GERC": 0,
       "GERC Renewable Energy Regulations": 0,
       "GERC Renewable Energy Orders": 0,
-      "GUVNL": 6,
+      "GUVNL": 7,
       "GUVNL Notices": 0,
       "GUVNL Renewable Energy Tenders": 0,
-      "GEDA": 6,
+      "GEDA": 7,
       "MNRE": 0,
       "CEA": 0,
-      "GETCO Circulars & Open Access": 6,
-      "Gujarat SLDC": 6,
-      "UGVCL Notices": 6,
-      "DGVCL Notices": 6,
-      "MGVCL Notices": 6,
-      "PGVCL Notices": 6,
-      "Gujarat Energy & Petrochemicals Dept": 6,
+      "GETCO Circulars & Open Access": 7,
+      "Gujarat SLDC": 7,
+      "UGVCL Notices": 7,
+      "DGVCL Notices": 7,
+      "MGVCL Notices": 7,
+      "PGVCL Notices": 7,
+      "Gujarat Energy & Petrochemicals Dept": 7,
       "Ministry of Power": 0
     },
     "consecutive_failures": 0
