@@ -14,9 +14,9 @@ from monitor.ai_analyzer import analyze_document
 from monitor.crawler import build_session, crawl_source
 from monitor.document_reader import extract_text_from_pdf
 from monitor.email_sender import (
-    send_daily_digest,
     send_health_check_email,
     send_regulatory_alert,
+    send_weekly_digest,
 )
 
 logging.basicConfig(
@@ -85,6 +85,7 @@ def run_monitor(
     current_utc = now_utc or datetime.now(timezone.utc)
     current_ist = current_utc.astimezone(IST)
     today_ist_str = current_ist.strftime("%Y-%m-%d")
+    current_week_ist = current_ist.strftime("%G-W%V")
 
     default_db: dict[str, Any] = {
         "documents": {},
@@ -92,8 +93,8 @@ def run_monitor(
         "failed_notifications": [],
         "health": {
             "last_run_utc": None,
-            "last_digest_date_ist": None,
-            "last_health_check_date_ist": None,
+            "last_digest_week_ist": None,
+            "last_health_check_week_ist": None,
             "source_failures": {},
             "consecutive_failures": 0,
         },
@@ -232,32 +233,32 @@ def run_monitor(
     finally:
         session.close()
 
-    # Daily digest at 6 PM IST (18:00)
+    # Weekly digest & health check every Sunday at 6:00 PM IST (weekday() == 6)
+    is_sunday_evening = current_ist.weekday() == 6 and current_ist.hour >= 18
     if (
         not bootstrap
-        and current_ist.hour >= 18
-        and db["health"].get("last_digest_date_ist") != today_ist_str
+        and is_sunday_evening
+        and db["health"].get("last_digest_week_ist") != current_week_ist
     ):
         if db["pending_digest"]:
-            if send_daily_digest(db["pending_digest"], today_ist_str):
+            if send_weekly_digest(db["pending_digest"], f"{current_week_ist} ({today_ist_str})"):
                 db["pending_digest"] = []
-                db["health"]["last_digest_date_ist"] = today_ist_str
+                db["health"]["last_digest_week_ist"] = current_week_ist
         else:
-            db["health"]["last_digest_date_ist"] = today_ist_str
+            db["health"]["last_digest_week_ist"] = current_week_ist
 
-    # Daily health check at 6 PM IST (18:00)
     if (
         not bootstrap
-        and current_ist.hour >= 18
-        and db["health"].get("last_health_check_date_ist") != today_ist_str
+        and is_sunday_evening
+        and db["health"].get("last_health_check_week_ist") != current_week_ist
     ):
         if send_health_check_email(
-            date_label=today_ist_str,
+            date_label=f"{current_week_ist} ({today_ist_str})",
             total_sources=len(sources),
             failed_sources=source_failures,
             total_tracked_docs=len(docs_db),
         ):
-            db["health"]["last_health_check_date_ist"] = today_ist_str
+            db["health"]["last_health_check_week_ist"] = current_week_ist
 
     db["health"]["last_run_utc"] = current_utc.isoformat()
     save_json(db_path, db)
