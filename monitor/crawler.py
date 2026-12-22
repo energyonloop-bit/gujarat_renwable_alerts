@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import logging
 import re
+import ssl
 import time
 from dataclasses import dataclass, field
 from typing import Any
@@ -71,11 +72,15 @@ DATE_PATTERNS = [
 
 DEFAULT_HEADERS = {
     "User-Agent": (
-        "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 "
-        "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36"
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
     ),
     "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/pdf,*/*;q=0.8",
-    "Accept-Language": "en-US,en;q=0.9",
+    "Accept-Language": "en-IN,en-US;q=0.9,en;q=0.8",
+    "Upgrade-Insecure-Requests": "1",
+    "Sec-Fetch-Dest": "document",
+    "Sec-Fetch-Mode": "navigate",
+    "Sec-Fetch-Site": "none",
 }
 
 
@@ -119,34 +124,88 @@ class CrawlResult:
     checked_links: int = 0
 
 
+class _GovTLSAdapter(HTTPAdapter):
+    """HTTPAdapter enabling OpenSSL legacy server connect for older Indian gov servers."""
+
+    def __init__(self, ssl_context: ssl.SSLContext | None = None, **kwargs: Any) -> None:
+        self._ssl_context = ssl_context
+        super().__init__(**kwargs)
+
+    def init_poolmanager(self, *args: Any, **kwargs: Any) -> Any:
+        if self._ssl_context is not None:
+            kwargs["ssl_context"] = self._ssl_context
+        return super().init_poolmanager(*args, **kwargs)
+
+
+def _create_gov_ssl_context(verify: bool = True) -> ssl.SSLContext:
+    """Create an SSLContext compatible with older government TLS servers on OpenSSL 3."""
+    if verify:
+        ctx = ssl.create_default_context(cafile=certifi.where())
+    else:
+        ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+    ctx.options |= getattr(ssl, "OP_LEGACY_SERVER_CONNECT", 0x4)
+    try:
+        ctx.set_ciphers("DEFAULT@SECLEVEL=1")
+    except ssl.SSLError:
+        pass
+    return ctx
+
+
 def build_session(retries: int = 2, backoff_factor: float = 0.3) -> requests.Session:
-    """Create a requests Session using certifi CA bundle without retrying SSL/connect errors."""
+    """Create a requests Session using certifi CA bundle without retrying SSL/timeout errors."""
     session = requests.Session()
     session.verify = certifi.where()
     session.headers.update(DEFAULT_HEADERS)
-    # connect=0 ensures deterministic SSL certificate errors fail immediately instead of
-    # wasting several seconds retrying 3 times; only transient HTTP 429/5xx are retried.
+    # connect=0, read=0 ensures deterministic SSL/timeout errors fail immediately;
+    # only transient HTTP 429/5xx status codes are retried.
     retry_strategy = Retry(
         total=retries,
         connect=0,
-        read=1,
+        read=0,
         status=retries,
         backoff_factor=backoff_factor,
         status_forcelist=[429, 500, 502, 503, 504],
         allowed_methods=["HEAD", "GET"],
     )
-    adapter = HTTPAdapter(max_retries=retry_strategy)
-    session.mount("https://", adapter)
-    session.mount("http://", adapter)
+    verified_adapter = _GovTLSAdapter(
+        ssl_context=_create_gov_ssl_context(verify=True), max_retries=retry_strategy
+    )
+    unverified_adapter = _GovTLSAdapter(
+        ssl_context=_create_gov_ssl_context(verify=False), max_retries=retry_strategy
+    )
+    session.mount("https://", verified_adapter)
+    session.mount("http://", HTTPAdapter(max_retries=retry_strategy))
+    session._unverified_adapter = unverified_adapter  # type: ignore[attr-defined]
     session._ssl_fallback_hosts = set()  # type: ignore[attr-defined]
     return session
+
+
+def _request_with_fallback_adapter(
+    session: requests.Session,
+    method: str,
+    url: str,
+    timeout: int | tuple[int, int],
+    **kwargs: Any,
+) -> requests.Response:
+    """Send a request using the unverified gov TLS adapter when cached."""
+    urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
+    unverified_adapter = getattr(session, "_unverified_adapter", None)
+    if unverified_adapter is not None:
+        parsed = urlparse(url)
+        prefix = f"{parsed.scheme}://{parsed.netloc}"
+        session.mount(prefix, unverified_adapter)
+    response = session.request(method, url, timeout=timeout, verify=False, **kwargs)
+    response.raise_for_status()
+    return response
 
 
 def safe_request(
     session: requests.Session,
     method: str,
     url: str,
-    timeout: int | tuple[int, int] = (5, 10),
+    timeout: int | tuple[int, int] = (8, 15),
     trusted_host: str | None = None,
     **kwargs: Any,
 ) -> requests.Response:
@@ -155,10 +214,7 @@ def safe_request(
     fallback_hosts: set[str] = getattr(session, "_ssl_fallback_hosts", set())
 
     if host in fallback_hosts:
-        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-        response = session.request(method, url, timeout=timeout, verify=False, **kwargs)
-        response.raise_for_status()
-        return response
+        return _request_with_fallback_adapter(session, method, url, timeout=timeout, **kwargs)
 
     try:
         response = session.request(method, url, timeout=timeout, **kwargs)
@@ -176,10 +232,7 @@ def safe_request(
             ssl_err,
         )
         fallback_hosts.add(host)
-        urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-        response = session.request(method, url, timeout=timeout, verify=False, **kwargs)
-        response.raise_for_status()
-        return response
+        return _request_with_fallback_adapter(session, method, url, timeout=timeout, **kwargs)
 
 
 def normalize_url(raw_url: str, base_url: str) -> str | None:
@@ -323,7 +376,7 @@ def crawl_source(
     session: requests.Session | None = None,
     max_pages: int = 2,
     max_links_per_source: int = 20,
-    timeout: int | tuple[int, int] = (5, 10),
+    timeout: int | tuple[int, int] = (8, 15),
     max_seconds_per_source: float = 35.0,
 ) -> CrawlResult:
     """Crawl a single government source for new or amended regulatory documents."""

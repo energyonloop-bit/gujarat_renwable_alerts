@@ -207,13 +207,13 @@ def send_regulatory_alert(
     return _send_smtp_message(msg)
 
 
-def send_daily_digest(items: list[dict[str, Any]], date_label: str) -> bool:
-    """Send a consolidated 6 PM IST daily digest of all updates discovered today."""
+def send_weekly_digest(items: list[dict[str, Any]], week_label: str) -> bool:
+    """Send a consolidated Sunday 6 PM IST weekly digest of all updates discovered this week."""
     if not items:
         return True
 
-    subject = f"Gujarat Renewable Energy Daily Digest ({date_label}) – {len(items)} Update(s)"
-    plain_lines = [f"Gujarat Renewable Energy Daily Digest — {date_label}", ""]
+    subject = f"Gujarat Renewable Energy Weekly Digest ({week_label}) – {len(items)} Update(s)"
+    plain_lines = [f"Gujarat Renewable Energy Weekly Digest — {week_label}", ""]
     html_rows: list[str] = []
     esc = html.escape
 
@@ -235,8 +235,8 @@ def send_daily_digest(items: list[dict[str, Any]], date_label: str) -> bool:
 
     html_body = (
         f"<html><body style='font-family:Arial,sans-serif;max-width:720px;margin:0 auto;'>"
-        f"<h2>Gujarat Renewable Energy Daily Digest ({esc(date_label)})</h2>"
-        f"<p>{len(items)} regulatory update(s) detected today:</p>"
+        f"<h2>Gujarat Renewable Energy Weekly Digest ({esc(week_label)})</h2>"
+        f"<p>{len(items)} regulatory update(s) detected this week:</p>"
         f"<ol>{''.join(html_rows)}</ol>"
         f"</body></html>"
     )
@@ -254,13 +254,13 @@ def send_health_check_email(
     failed_sources: dict[str, int],
     total_tracked_docs: int,
 ) -> bool:
-    """Send a daily system health check email so silent failures never go unnoticed."""
+    """Send a weekly system health check email so silent failures never go unnoticed."""
     failing_list = [f"{name} ({count} consecutive failures)" for name, count in failed_sources.items() if count > 0]
     status = "DEGRADED" if failing_list else "HEALTHY"
-    subject = f"[{status}] Gujarat Energy Monitor Daily Health Check ({date_label})"
+    subject = f"[{status}] Gujarat Energy Monitor Weekly Health Check ({date_label})"
 
     plain_lines = [
-        f"Gujarat Energy Monitor — Daily Health Check ({date_label})",
+        f"Gujarat Energy Monitor — Weekly Health Check ({date_label})",
         f"Status: {status}",
         f"Configured sources: {total_sources}",
         f"Total tracked documents in database: {total_tracked_docs}",
@@ -274,7 +274,7 @@ def send_health_check_email(
 
     html_body = (
         f"<html><body style='font-family:Arial,sans-serif;'>"
-        f"<h2>Gujarat Energy Monitor — Daily Health Check ({html.escape(date_label)})</h2>"
+        f"<h2>Gujarat Energy Monitor — Weekly Health Check ({html.escape(date_label)})</h2>"
         f"<p><strong>Status:</strong> {status}</p>"
         f"<p><strong>Configured sources:</strong> {total_sources}<br/>"
         f"<strong>Tracked documents:</strong> {total_tracked_docs}</p>"
