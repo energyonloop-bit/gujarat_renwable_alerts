@@ -354,8 +354,8 @@ class TestRegulatoryMonitor(unittest.TestCase):
         db_after_retry = json.loads(self.db_path.read_text(encoding="utf-8"))
         self.assertEqual(len(db_after_retry["failed_notifications"]), 0)
 
-    def test_9_weekly_digest_and_health_check_sunday_6pm_ist(self):
-        """Weekly digest & health check are skipped on weekdays and sent on Sunday 18:00 IST."""
+    def test_9_daily_digest_and_health_check_at_6pm_ist(self):
+        """At 18:00 IST (12:30 UTC), daily digest and health check are sent once per day."""
         listing_html = '<a href="/files/digest_doc.pdf">SLDC DSM Circular</a>'
         pdf_bytes = b"%PDF-1.4\nSLDC DSM circular on deviation settlement mechanism."
 
@@ -364,26 +364,19 @@ class TestRegulatoryMonitor(unittest.TestCase):
                 return _mock_response(text=listing_html, headers={"Content-Type": "text/html"})
             return _mock_response(content=pdf_bytes, headers={"Content-Type": "application/pdf"})
 
-        # Friday 2026-12-18 12:35 UTC == 18:05 IST -> should NOT send weekly digest/health check
-        friday_time = datetime(2026, 12, 18, 12, 35, tzinfo=timezone.utc)
-        # Sunday 2026-12-20 12:35 UTC == 18:05 IST -> SHOULD send weekly digest/health check once
-        sunday_time = datetime(2026, 12, 20, 12, 35, tzinfo=timezone.utc)
-
+        # 12:35 UTC == 18:05 IST
+        run_time = datetime(2026, 12, 18, 12, 35, tzinfo=timezone.utc)
         with patch("monitor.crawler.safe_request", side_effect=fake_request), patch(
             "monitor.main.send_regulatory_alert", return_value=True
-        ), patch("monitor.main.send_weekly_digest", return_value=True) as mock_digest, patch(
+        ), patch("monitor.main.send_daily_digest", return_value=True) as mock_digest, patch(
             "monitor.main.send_health_check_email", return_value=True
         ) as mock_health:
-            run_monitor(self.sources_path, self.db_path, now_utc=friday_time)
-            self.assertEqual(mock_digest.call_count, 0)
-            self.assertEqual(mock_health.call_count, 0)
-
-            run_monitor(self.sources_path, self.db_path, now_utc=sunday_time)
+            run_monitor(self.sources_path, self.db_path, now_utc=run_time)
             self.assertEqual(mock_digest.call_count, 1)
             self.assertEqual(mock_health.call_count, 1)
 
-            # Running again later the same Sunday does not duplicate weekly emails
-            run_monitor(self.sources_path, self.db_path, now_utc=sunday_time)
+            # Second run the same day does not duplicate daily emails
+            run_monitor(self.sources_path, self.db_path, now_utc=run_time)
             self.assertEqual(mock_digest.call_count, 1)
             self.assertEqual(mock_health.call_count, 1)
 

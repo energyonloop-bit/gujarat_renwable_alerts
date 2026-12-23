@@ -117,8 +117,8 @@
   "failed_notifications": [],
   "health": {
     "last_run_utc": null,
-    "last_digest_week_ist": null,
-    "last_health_check_week_ist": null,
+    "last_digest_date_ist": null,
+    "last_health_check_date_ist": null,
     "source_failures": {},
     "consecutive_failures": 0
   }
