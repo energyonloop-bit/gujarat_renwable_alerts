@@ -116,30 +116,30 @@
   "pending_digest": [],
   "failed_notifications": [],
   "health": {
-    "last_run_utc": "2026-12-29T09:49:32.341418+00:00",
+    "last_run_utc": "2026-12-29T17:37:23.408387+00:00",
     "last_digest_week_ist": null,
     "last_health_check_week_ist": null,
     "source_failures": {
       "GERC": 0,
       "GERC Renewable Energy Regulations": 0,
       "GERC Renewable Energy Orders": 0,
-      "GUVNL": 30,
+      "GUVNL": 31,
       "GUVNL Notices": 0,
       "GUVNL Renewable Energy Tenders": 0,
-      "GEDA": 30,
+      "GEDA": 31,
       "MNRE": 0,
       "CEA": 0,
-      "GETCO Circulars & Open Access": 30,
-      "Gujarat SLDC": 30,
-      "UGVCL Notices": 30,
-      "DGVCL Notices": 30,
-      "MGVCL Notices": 30,
-      "PGVCL Notices": 30,
-      "Gujarat Energy & Petrochemicals Dept": 30,
+      "GETCO Circulars & Open Access": 31,
+      "Gujarat SLDC": 31,
+      "UGVCL Notices": 31,
+      "DGVCL Notices": 31,
+      "MGVCL Notices": 31,
+      "PGVCL Notices": 31,
+      "Gujarat Energy & Petrochemicals Dept": 31,
       "Ministry of Power": 0
     },
     "consecutive_failures": 0,
-    "last_digest_date_ist": "2026-12-27",
-    "last_health_check_date_ist": "2026-12-27"
+    "last_digest_date_ist": "2026-12-29",
+    "last_health_check_date_ist": "2026-12-29"
   }
 }
