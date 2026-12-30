@@ -183,74 +183,33 @@
       "last_updated_utc": "2026-12-30T03:12:29.810436+00:00"
     }
   },
-  "pending_digest": [
-    {
-      "source_name": "GEDA",
-      "title": "Directory",
-      "category": "General",
-      "what_changed": "New document 'Directory' detected from GEDA. AI summary unavailable (Gemini API error: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavailable.', 'status': 'PERMISSION_DENIED'}}).",
-      "url": "https://geda.gujarat.gov.in/Gallery/Media_Gallery/GEDA_Telephone_Dir_for_Website_2026-27_23.07.2026.pdf",
-      "detected_at_ist": "2026-12-30T08:42:29.810436+05:30"
-    },
-    {
-      "source_name": "GEDA",
-      "title": "Gujarat Integrated Renewable Energy Policy-2025",
-      "category": "General",
-      "what_changed": "Document 'Gujarat Integrated Renewable Energy Policy-2025' was detected from GEDA, but text could not be extracted automatically (Scanned PDF detected and OCR failed (Unable to get page count. Is poppler installed and in PATH?); manual review required.). Manual review is required.",
-      "url": "https://geda.gujarat.gov.in/Gallery/Media_Gallery/Gujarat_Integrated_RE_Policy-2025_compressed.pdf",
-      "detected_at_ist": "2026-12-30T08:42:29.810436+05:30"
-    },
-    {
-      "source_name": "GEDA",
-      "title": "Standard Operating Procedure (SoP) for implementation of the Gujarat Integrated Renewable Energy Policy–2025",
-      "category": "General",
-      "what_changed": "New document 'Standard Operating Procedure (SoP) for implementation of the Gujarat Integrated Renewable Energy Policy–2025' detected from GEDA. AI summary unavailable (Gemini API error: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavailable.', 'status': 'PERMISSION_DENIED'}}).",
-      "url": "https://geda.gujarat.gov.in/Gallery/Media_Gallery/SOP.pdf",
-      "detected_at_ist": "2026-12-30T08:42:29.810436+05:30"
-    },
-    {
-      "source_name": "GEDA",
-      "title": "Public Announcement- Most Urgent જાહેર જનતાની જાણ સારું- અતિ અગત્યનું",
-      "category": "General",
-      "what_changed": "New document 'Public Announcement- Most Urgent જાહેર જનતાની જાણ સારું- અતિ અગત્યનું' detected from GEDA. AI summary unavailable (Gemini API error: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavailable.', 'status': 'PERMISSION_DENIED'}}).",
-      "url": "https://geda.gujarat.gov.in/Gallery/Media_Gallery/01Public-Announcement-Most Urgentguj01.pdf",
-      "detected_at_ist": "2026-12-30T08:42:29.810436+05:30"
-    },
-    {
-      "source_name": "GEDA",
-      "title": "Renewable Reach",
-      "category": "General",
-      "what_changed": "New document 'Renewable Reach' detected from GEDA. AI summary unavailable (Gemini API error: 403 PERMISSION_DENIED. {'error': {'code': 403, 'message': 'The Gemini API free tier is not available for this project. To use the Gemini API, please set up billing to upgrade to the paid tier at https://aistudio.google.com/billing. For more information, see https://aistudio.google.com/docs/troubleshooting#project-unavailable.', 'status': 'PERMISSION_DENIED'}}).",
-      "url": "https://geda.gujarat.gov.in/Gallery/Media_Gallery/GEDA_Map-2019_6x4feet_090719.pdf",
-      "detected_at_ist": "2026-12-30T08:42:29.810436+05:30"
-    }
-  ],
+  "pending_digest": [],
   "failed_notifications": [],
   "health": {
-    "last_run_utc": "2026-12-30T10:57:45.685778+00:00",
+    "last_run_utc": "2026-12-30T18:24:59.335963+00:00",
     "last_digest_week_ist": null,
     "last_health_check_week_ist": null,
     "source_failures": {
       "GERC": 0,
       "GERC Renewable Energy Regulations": 0,
       "GERC Renewable Energy Orders": 0,
-      "GUVNL": 34,
+      "GUVNL": 35,
       "GUVNL Notices": 0,
       "GUVNL Renewable Energy Tenders": 0,
-      "GEDA": 34,
+      "GEDA": 35,
       "MNRE": 0,
-      "CEA": 1,
-      "GETCO Circulars & Open Access": 34,
-      "Gujarat SLDC": 34,
-      "UGVCL Notices": 34,
-      "DGVCL Notices": 34,
-      "MGVCL Notices": 34,
-      "PGVCL Notices": 34,
-      "Gujarat Energy & Petrochemicals Dept": 34,
+      "CEA": 0,
+      "GETCO Circulars & Open Access": 35,
+      "Gujarat SLDC": 35,
+      "UGVCL Notices": 35,
+      "DGVCL Notices": 35,
+      "MGVCL Notices": 35,
+      "PGVCL Notices": 35,
+      "Gujarat Energy & Petrochemicals Dept": 35,
       "Ministry of Power": 0
     },
     "consecutive_failures": 0,
-    "last_digest_date_ist": "2026-12-29",
-    "last_health_check_date_ist": "2026-12-29"
+    "last_digest_date_ist": "2026-12-30",
+    "last_health_check_date_ist": "2026-12-30"
   }
 }
